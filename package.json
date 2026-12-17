@@ -1,0 +1,16 @@
+{
+  "name": "weekday-minecraft-bot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A small Mineflayer companion bot for a Minecraft server.",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "mineflayer": "^4.31.0"
+  }
+}
