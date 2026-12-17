@@ -9,10 +9,27 @@ const config = {
   minMoveSeconds: Number(process.env.MIN_MOVE_SECONDS || 45),
   maxMoveSeconds: Number(process.env.MAX_MOVE_SECONDS || 90),
   reconnect: process.env.MC_RECONNECT !== "false",
+  serverAuthMode: (process.env.MC_SERVER_AUTH_MODE || "login").toLowerCase(),
+  serverAuthPassword: process.env.MC_SERVER_AUTH_PASSWORD,
 };
 
 if (!config.host || !config.username) {
   console.error("Missing MC_HOST or MC_USERNAME environment variable.");
+  process.exit(1);
+}
+
+if (!["login", "register"].includes(config.serverAuthMode)) {
+  console.error('MC_SERVER_AUTH_MODE must be either "login" or "register".');
+  process.exit(1);
+}
+
+if (!config.serverAuthPassword) {
+  console.error("Missing MC_SERVER_AUTH_PASSWORD environment variable.");
+  process.exit(1);
+}
+
+if (config.serverAuthPassword.length < 8) {
+  console.error("The server authentication password must be at least 8 characters.");
   process.exit(1);
 }
 
@@ -82,8 +99,21 @@ function connect() {
   });
 
   bot.once("spawn", () => {
-    log("Spawned in the world. Occasional movement is enabled.");
-    scheduleMovement();
+    log("Spawned. Sending the Simple Login authentication command...");
+    setTimeout(() => {
+      if (!bot || !bot.entity || shuttingDown) return;
+      const command = config.serverAuthMode === "register"
+        ? `/register ${config.serverAuthPassword} ${config.serverAuthPassword}`
+        : `/login ${config.serverAuthPassword}`;
+      bot.chat(command);
+      log(`Sent /${config.serverAuthMode} command. Check the server response in these logs.`);
+      // Give the server a moment to process authentication before moving.
+      setTimeout(() => {
+        if (!bot || !bot.entity || shuttingDown) return;
+        log("Starting occasional movement.");
+        scheduleMovement();
+      }, 2500);
+    }, 1800);
   });
 
   bot.on("kicked", (reason) => {
