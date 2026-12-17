@@ -22,6 +22,10 @@ Set these in your hosting provider's environment-variable settings. Do not put p
 | `MIN_MOVE_SECONDS` | No | `45` | Minimum delay between small movements |
 | `MAX_MOVE_SECONDS` | No | `90` | Maximum delay between small movements |
 | `MC_RECONNECT` | No | `true` | Reconnect after a disconnect unless set to `false` |
+| `MC_SERVER_AUTH_MODE` | No | `login` | `register` for the bot account's first registration, then change to `login` |
+| `MC_SERVER_AUTH_PASSWORD` | Yes | — | Password for the server's Simple Login plugin; keep it private |
+
+For an offline-mode server protected by Simple Login, set `MC_AUTH=offline` and `MC_SERVER_AUTH_PASSWORD` in the host's private environment settings. On the bot account's first join, set `MC_SERVER_AUTH_MODE=register`; after it registers successfully, change that setting to `login` for future joins. Use a unique password of at least 8 characters. Never commit it to GitHub or send it in chat.
 
 ## Run locally
 
